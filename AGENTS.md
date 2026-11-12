@@ -19,7 +19,8 @@ There is no build step, package manager, or test suite. Everything is plain HTML
 - **Planned next (Paul):** individual-difference questionnaires to correlate with the size of each person's immediate/delayed asymmetry, added once the task is well established. Memory surveys from the original (rank / which reward larger / estimate points) are **not built**; Paul to decide.
 - Estimated length at real speed: ~8 min for the 105 trials (≈4.5 s per trial) + instructions/quiz.
 - **DataPipe experiment ID not set** (`DATAPIPE_ID = ''` in `exp.js`). Until it's filled in, nothing is saved, even without `?nosave`.
-- Not yet deployed to GitHub Pages (needs a first push to `main` and Pages switched on in repo settings).
+- **Pushed to `main` (commit `9f36341`, 2026-11-11), but GitHub Pages wasn't on yet** (the site returned 404). Switch it on in repo Settings → Pages (deploy from branch `main`, `/ (root)`). Then: live https://paulstillman.github.io/scoped_rewards/, test URL https://paulstillman.github.io/scoped_rewards/?pid=TEST_paul&nosave, router sheet link `https://paulstillman.github.io/scoped_rewards/?study=SV_ScopedRewards`.
+- **Not yet checked at real speed** (only the `fast` automated run) or on a lab computer.
 
 ## Reference task: Cotet, Poensgen & Krajbich (2026), Study 2 ("Patterns Task")
 
