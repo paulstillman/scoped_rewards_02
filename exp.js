@@ -1,3 +1,6 @@
+// a script failed to load: index.html is already reloading or showing the RA message
+if (window.SCRIPTS_FAILED) throw new Error('not starting: scripts failed to load');
+
 // add ?nosave to the URL when testing: nothing is sent to DataPipe, there is no
 // redirect, and the raw data is shown at the end instead
 const NOSAVE = new URLSearchParams(location.search).has('nosave');
@@ -11,9 +14,9 @@ const NOSAVE = new URLSearchParams(location.search).has('nosave');
 const SURVEY_ID = 'SV_ScopedRewards';
 const ROUTER_URL = 'https://bostonu.qualtrics.com/jfe/form/SV_bPg2NmkSI0V5hwW';
 
-// DataPipe experiment ID (Google Drive storage). TODO: fill in once it's made in the
-// DataPipe dashboard. While it's empty, nothing is saved (same as ?nosave).
-const DATAPIPE_ID = '';
+// DataPipe experiment ID (Google Drive storage, data validation on; created 2026-11-12).
+// If it's ever emptied, nothing is saved (same as ?nosave).
+const DATAPIPE_ID = 'ZjjQq3jTVsld';
 const SAVE = !NOSAVE && DATAPIPE_ID !== '';
 if (!NOSAVE && !SAVE) console.warn('DATAPIPE_ID is not set: data will not be saved.');
 
@@ -567,8 +570,9 @@ var task_end = {
 timeline.push(task_end);
 
 
-// ?qonly (testing only, with ?nosave): skip straight to the questionnaires
-if (NOSAVE && new URLSearchParams(location.search).has('qonly')) {
+// ?qonly (testing only): skip straight to the questionnaires. Works with ?nosave, or for a
+// real save test when the pid starts with TEST_ (a short file to check DataPipe; delete it after)
+if (new URLSearchParams(location.search).has('qonly') && (NOSAVE || pid.startsWith('TEST_'))) {
   timeline = [...questionnaire_pages, task_end];
 }
 

@@ -17,6 +17,35 @@
   <title>Image Task</title>
 </head>
 <body>
+  <script>
+    // If jsPsych, a plugin or one of our scripts failed to load (usually a CDN hiccup), reload the
+    // page (same URL, so the router's pid is kept). Shares its retry counter with the image
+    // preload retry in exp.js: at most 2 reloads in all, then ask for the RA and stop without saving.
+    (function () {
+      var needed = ['initJsPsych', 'jsPsychModule', 'jsPsychHtmlKeyboardResponse', 'jsPsychHtmlButtonResponse',
+        'jsPsychInstructions', 'jsPsychSurveyMultiChoice', 'jsPsychSurveyHtmlForm', 'jsPsychPreload',
+        'jsPsychExtensionPipe', 'jsPsychDiscChoice', 'questionnaire_pages'];
+      var missing = needed.filter(function (name) {
+        try { return new Function('return typeof ' + name)() === 'undefined'; } catch (e) { return true; }
+      });
+      if (!missing.length) return;
+      window.SCRIPTS_FAILED = missing;
+      console.error('Scripts failed to load:', missing.join(', '));
+      var KEY = 'scoped_rewards_load_retries', MAX = 2, retries = 0;
+      try { retries = Number(sessionStorage.getItem(KEY)) || 0; } catch (e) {}
+      var msg = function (text) {
+        document.body.innerHTML = '<p style="font:bold 20px Arial,sans-serif;color:white;text-align:center;margin-top:30vh">' + text + '</p>';
+        document.body.style.background = 'black';
+      };
+      if (retries < MAX) {
+        try { sessionStorage.setItem(KEY, retries + 1); } catch (e) {}
+        msg('Loading&hellip;');
+        setTimeout(function () { location.reload(); }, 1000);
+      } else {
+        msg('The study could not load. Please let the research assistant know.');
+      }
+    })();
+  </script>
   <script src="./exp.js"></script>
 </body>
 </html>
