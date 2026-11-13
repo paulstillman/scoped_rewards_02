@@ -34,6 +34,8 @@ var jsPsychDiscChoice = (function (jspsych) {
         <div class="disc_screen">
           <div class="disc disc_left" id="disc_left"><img src="${trial.left}"></div>
           <div class="disc disc_right" id="disc_right"><img src="${trial.right}"></div>
+          <div class="disc_key disc_key_left">&larr; key</div>
+          <div class="disc_key disc_key_right">&rarr; key</div>
           <div class="disc_message" id="disc_message"></div>
         </div>`;
 
@@ -53,7 +55,8 @@ var jsPsychDiscChoice = (function (jspsych) {
           if (done) return;
           done = true;
           clearTimeout(limit_timer);
-          const side = info.key.toLowerCase() === 'arrowleft' ? 'left' : 'right';
+          // arrow keys aren't affected by Caps Lock or Shift, but compare lowercased anyway
+          const side = String(info.key).toLowerCase() === 'arrowleft' ? 'left' : 'right';
           display_element.querySelector(`#disc_${side}`).classList.add('disc_chosen');
           timers.push(setTimeout(() => finish({
             response: side, rt: Math.round(info.rt), timed_out: false, chosen_side: side,

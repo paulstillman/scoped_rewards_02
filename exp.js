@@ -237,58 +237,116 @@ timeline.push(preload, consent);
 
 /* ---------- instructions (rewritten from the original slides; lottery instead of cash) ---------- */
 
-// small mock screens with gray discs standing in for the real images
+// Mock screens with gray circles standing in for the patterned ones, shown as a sequence of
+// screens with labeled arrows pointing at each reward (like Beef-AMP's instruction diagram).
+const GRAY = { dark: '#6e6e6e', light: '#cfcfcf', white: '#ffffff' };
 const mock_disc = (shade, label = '', extra = '') =>
   `<div class="mock_disc ${extra}" style="background:${shade}">${label}</div>`;
-const mock_choice = (a = '#ffffff', b = '#9a9a9a') =>
-  `<div class="mock_screen mock_row">${mock_disc(a)}${mock_disc(b)}</div>`;
+const mock_empty = `<div class="mock_disc mock_blank"></div>`;
+const dark_text = (shade) => (shade === GRAY.dark ? '' : 'mock_dark_text');
+
+// choice screen: two circles with their key labels; `chosen` = 'left'/'right' rings that circle
+const mock_choice = (left = GRAY.white, right = GRAY.dark, chosen = null) => `
+  <div class="mock_screen mock_row">
+    <div class="mock_slot">${mock_disc(left, '', chosen === 'left' ? 'mock_chosen' : '')}<div class="mock_key">&larr; key</div></div>
+    <div class="mock_slot">${mock_disc(right, '', chosen === 'right' ? 'mock_chosen' : '')}<div class="mock_key">&rarr; key</div></div>
+  </div>`;
+
+// feedback screen (no labels): used by the quiz
 const mock_feedback = (top, bottom) =>
   `<div class="mock_screen mock_col">${top}${bottom}</div>`;
-const mock_empty = `<div class="mock_disc mock_blank"></div>`;
+
+// feedback screen with a labeled arrow pointing at each circle
+const callout = (cls, text) => `<div class="mock_callout ${cls}"><span class="mock_pointer">&larr;</span><span>${text}</span></div>`;
+const mock_feedback_labeled = (top, bottom, top_label, bottom_label) => `
+  <div class="mock_fb_wrap">
+    ${mock_feedback(top, bottom)}
+    <div class="mock_callouts">${top_label}${bottom_label}</div>
+  </div>`;
+
+const panel = (caption, html) => `<div class="mock_panel"><div class="mock_caption">${caption}</div>${html}</div>`;
+const step_arrow = `<div class="mock_step_arrow">&rarr;</div>`;
+const sequence = (...panels) => `<div class="mock_sequence">${panels.join(step_arrow)}</div>`;
 
 const instr_page = (title, body, mock = '') => `
   <div class="instr">
     <div class="instr_text"><h2>${title}</h2>${body}</div>
     ${mock ? `<div class="instr_mock">${mock}</div>` : ''}
   </div>`;
+const instr_wide = (title, top, mock, bottom = '') => `
+  <div class="instr_wide">
+    <h2>${title}</h2>${top}${mock}${bottom}
+  </div>`;
+
+const R1 = 'reward_first', R2 = 'reward_second'; // colors for first / second rewards
 
 const instruction_pages = [
   instr_page('Welcome!', `
     <p>Please read the instructions carefully. You can go back and forth through them with the buttons below.</p>
     <p>After the instructions there will be a <b>short quiz</b> to check that you understood the task.</p>`),
+
   instr_page('Your choices', `
-    <p>In each round you will see <b>two images</b> and choose one of them.</p>
-    <p>In the task these will be patterned discs. In these instructions they are shades of gray.</p>`,
+    <p>In each round you will see <b>two circles</b> and choose one of them.</p>
+    <p>Press the <b>LEFT arrow key</b> (&larr;) to choose the left circle, or the <b>RIGHT arrow key</b> (&rarr;) to choose the right circle.</p>
+    <p>In the task the circles have patterns on them. In these instructions they are shades of gray.</p>`,
     mock_choice()),
-  instr_page('Rewards', `
-    <p>Each image gives you <b>2 rewards</b>, in points.</p>
-    <p>The <b>first reward</b> is shown right after you choose, on the image you just chose (<b>top</b>).</p>`,
-    mock_feedback(mock_disc('#6e6e6e', '+2'), mock_empty)),
-  instr_page('Rewards', `
-    <p>The <b>second reward</b> is shown in the <b>next round</b>, after your next choice, on the image you chose before (<b>bottom</b>).</p>`,
-    mock_feedback(mock_empty, mock_disc('#cfcfcf', '+4', 'mock_dark_text'))),
-  instr_page('The feedback screen', `
-    <p>This is what a feedback screen really looks like.</p>
-    <p>The <b>top</b> image (dark gray) is the one <b>you just chose</b>. Its number is the <b>first reward</b> this image gave you.</p>
-    <p>The <b>bottom</b> image (light gray) is the one <b>you chose in the previous round</b>. Its number is the <b>second reward</b> that image gave you.</p>
-    <p>The first and second rewards from an image are usually different. Both count equally toward your points.</p>`,
-    mock_feedback(mock_disc('#6e6e6e', '+2'), mock_disc('#cfcfcf', '+4', 'mock_dark_text'))),
+
+  instr_wide('Round 1', `
+    <p>Each circle gives you <b>2 rewards</b>, in points.</p>
+    <p>Say you choose the <b>dark gray</b> circle. Right after you choose, you see the circle you chose on top,
+    with its <b class="${R1}">first reward</b>.</p>`,
+    sequence(
+      panel('You choose the dark gray circle', mock_choice(GRAY.white, GRAY.dark, 'right')),
+      panel('Feedback', mock_feedback_labeled(
+        mock_disc(GRAY.dark, '+2'), mock_empty,
+        callout(R1, '<b>First reward</b> of the circle you just chose (dark gray)'),
+        callout('mock_callout_dim', 'Empty in the first round')))),
+    `<p>In the first round, the bottom circle is empty.</p>`),
+
+  instr_wide('Round 2', `
+    <p>Now say you choose the <b>light gray</b> circle. The feedback shows two circles:</p>`,
+    sequence(
+      panel('You choose the light gray circle', mock_choice(GRAY.light, GRAY.white, 'left')),
+      panel('Feedback', mock_feedback_labeled(
+        mock_disc(GRAY.light, '+5', 'mock_dark_text'), mock_disc(GRAY.dark, '+4'),
+        callout(R1, '<b>First reward</b> of the circle you just chose (light gray)'),
+        callout(R2, '<b>Second reward</b> of the circle you chose in the round before (dark gray)')))),
+    `<p><b>Top:</b> the circle you just chose, with its <b class="${R1}">first reward</b>.
+     <b>Bottom:</b> the circle you chose in the round before, with its <b class="${R2}">second reward</b>.</p>
+     <p>It works this way in every round.</p>`),
+
+  instr_wide('Adding it up', `
+    <p>Both rewards count equally toward your points. So the <b>dark gray</b> circle you chose in Round 1 gave you
+    <b class="${R1}">2</b> + <b class="${R2}">4</b> = <b>6 points</b> in total.</p>`,
+    sequence(
+      panel('Round 1 feedback', mock_feedback_labeled(
+        mock_disc(GRAY.dark, '+2', 'mock_focus'), mock_empty,
+        callout(R1, 'Dark gray: first reward'), '<div class="mock_callout"></div>')),
+      panel('Round 2 feedback', mock_feedback_labeled(
+        mock_disc(GRAY.light, '+5', 'mock_dark_text'), mock_disc(GRAY.dark, '+4', 'mock_focus'),
+        '<div class="mock_callout"></div>', callout(R2, 'Dark gray: second reward')))),
+    `<p>The first and second rewards from a circle are usually different.</p>`),
+
   instr_page('Where the points come from', `
-    <p>The rewards depend on the image you choose and on chance. <b>Each image has a different average reward</b>, but there is some randomness, so each reward can vary by a few points from round to round.</p>
-    <p>Which two images appear in each round is random and does not depend on your choices. Sometimes both images are the same.</p>`),
-  instr_page('Making your choice', `
-    <p>Press the <b>LEFT arrow key</b> to choose the left image, or the <b>RIGHT arrow key</b> to choose the right image.</p>
-    <p>You have <b>3 seconds</b> to choose. If you don't choose in time, the computer will choose an image at random for you and <b>subtract ${TIMEOUT_PENALTY} points</b>.</p>`,
+    <p>The rewards depend on the circle you choose and on chance. <b>Each circle has a different average reward</b>,
+    but there is some randomness, so each reward can vary by a few points from round to round.</p>
+    <p>Which two circles appear in each round is random and does not depend on your choices. Sometimes both circles are the same.</p>`),
+
+  instr_page('Be quick', `
+    <p>You have <b>3 seconds</b> to choose. If you don't choose in time, the computer will choose a circle at random
+    for you and <b>subtract ${TIMEOUT_PENALTY} points</b>.</p>`,
     mock_choice()),
+
   instr_page('Your points and the lottery', `
     <p>Every point you earn is <b>an entry in a lottery</b> for a prize. The more points you earn, the more likely you are to win.</p>
     <p>So try to earn as many points as you can.</p>`),
+
   instr_page('Summary', `
     <ul>
-      <li>In each round you choose between <b>2 images</b>, with the <b>left</b> or <b>right arrow key</b>, within <b>3 seconds</b>.</li>
-      <li>Each image gives <b>2 rewards</b>: the first right away (top), the second in the next round (bottom).</li>
-      <li>The first and second rewards from an image are usually different, and both count equally.</li>
-      <li>Each image has a different average reward.</li>
+      <li>In each round you choose between <b>2 circles</b>, with the <b>&larr;</b> or <b>&rarr;</b> arrow key, within <b>3 seconds</b>.</li>
+      <li>Each circle gives <b>2 rewards</b>: the <b class="${R1}">first</b> right away (top), the <b class="${R2}">second</b> in the next round (bottom).</li>
+      <li>The first and second rewards from a circle are usually different, and both count equally.</li>
+      <li>Each circle has a different average reward.</li>
       <li>More points means more lottery entries.</li>
     </ul>
     <p>Click &ldquo;Next&rdquo; to go to the quiz. You can still go back to the instructions first.</p>`),
@@ -316,17 +374,17 @@ const quiz_examples = `
 const quiz_questions = [
   {
     name: 'q1', prompt: 'What does the top number (+4) in Round 31 show?',
-    options: ['The first reward for the dark gray image', 'Nothing relevant to the task',
-      'The first reward for the white image', 'The second reward for the dark gray image'],
-    correct: 'The first reward for the dark gray image',
-    explain: 'The top image is the one just chosen, and its number is its first reward.',
+    options: ['The first reward for the dark gray circle', 'Nothing relevant to the task',
+      'The first reward for the white circle', 'The second reward for the dark gray circle'],
+    correct: 'The first reward for the dark gray circle',
+    explain: 'The top circle is the one just chosen, and its number is its first reward.',
   },
   {
     name: 'q2', prompt: 'What does the bottom number (+9) in Round 31 show?',
-    options: ['Nothing relevant to the task', 'The first reward for the white image',
-      'The second reward for the white image', 'The first reward for the dark gray image'],
-    correct: 'The second reward for the white image',
-    explain: 'The bottom image is the one chosen in the round before, and its number is its second reward.',
+    options: ['Nothing relevant to the task', 'The first reward for the white circle',
+      'The second reward for the white circle', 'The first reward for the dark gray circle'],
+    correct: 'The second reward for the white circle',
+    explain: 'The bottom circle is the one chosen in the round before, and its number is its second reward.',
   },
   {
     name: 'q3', prompt: 'How many points did you get in Round 31?',
@@ -335,16 +393,16 @@ const quiz_questions = [
     explain: 'Both numbers on the screen count: 4 + 9 = 13.',
   },
   {
-    name: 'q4', prompt: 'In total, how many points did the dark gray image (chosen in Round 31) give you?',
+    name: 'q4', prompt: 'In total, how many points did the dark gray circle (chosen in Round 31) give you?',
     options: ['12', '16', '13'],
     correct: '12',
     explain: 'Its first reward was 4 (Round 31, top) and its second reward was 8 (Round 32, bottom): 4 + 8 = 12.',
   },
   {
-    name: 'q5', prompt: 'Which image was chosen in Round 32?',
-    options: ['The dark gray image', 'The light gray image'],
-    correct: 'The light gray image',
-    explain: 'The image chosen in a round is always the one on top.',
+    name: 'q5', prompt: 'Which circle was chosen in Round 32?',
+    options: ['The dark gray circle', 'The light gray circle'],
+    correct: 'The light gray circle',
+    explain: 'The circle chosen in a round is always the one on top.',
   },
 ];
 
@@ -397,10 +455,10 @@ timeline.push(instructions_loop);
 var task_start = {
   type: jsPsychHtmlKeyboardResponse,
   stimulus: `<div class="instr_center">
-    <p>These are the 6 images you will see in the task:</p>
+    <p>These are the 6 circles you will see in the task:</p>
     <div class="disc_lineup">${jsPsych.randomization.shuffle(disc_images).map(src =>
       `<div class="disc disc_small"><img src="${src}"></div>`).join('')}</div>
-    <p>Which images appear in each round is random. Sometimes both images are the same.</p>
+    <p>Which circles appear in each round is random. Sometimes both circles are the same.</p>
     <p>Use the <b>LEFT</b> and <b>RIGHT arrow keys</b> to choose. You have 3 seconds.</p>
     <p>Put your fingers on the arrow keys, and press the <b>space bar</b> to begin.</p>
   </div>`,
