@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Check scoped_rewards data files (the per-participant CSVs DataPipe saves).
 
-Usage:  python3 check_data.py FILE.csv [MORE.csv ...]
+Usage:  python3 check_data.py [--blind] FILE.csv [MORE.csv ...]   (or a folder of CSVs)
+
+--blind: only report whether each file is complete and correct, plus timing (session length,
+time per part, timeouts, lottery flags). Leaves out accuracy, points, RT and questionnaire
+answers, so files can be checked during data collection without looking at results.
 
 For each file it checks that the learning-task data is internally consistent with the design
 (sequence, reward levels, noise, chosen fields, points, feedback screens) and that the
@@ -52,7 +56,10 @@ def check(path):
     if hits:
         errs[f"email address found in columns {sorted(set(hits))}"] += len(hits)
 
-    pre = next(r for r in rows if r["trial_part"] == "preload")
+    pre = next((r for r in rows if r["trial_part"] == "preload"), None)
+    if pre is None:  # e.g. a ?qonly test file: questionnaires and end screen only
+        info.append("no learning task in this file (questionnaires-only test run?); skipped")
+        return errs, info, {"total": None, "start": None, "task": None, "after": None, "quiz_attempts": 0}
     stim = {s["letter"]: s for s in json.loads(pre["stim_map"])}
     for s in stim.values():
         if PAYOFF_LEVELS[group][s["level"]] != [s["imm_base"], s["del_base"]]:
@@ -145,6 +152,8 @@ def check(path):
             errs["task_end total_points"] += 1
         if end.get("response") is not None and "lottery_entered" in end:
             errs["task_end still has a response (could hold the email)"] += 1
+        if end.get("lottery_entered") == "1" and end.get("lottery_saved") != "1":
+            errs[f"lottery entry NOT saved (error: {end.get('lottery_save_error') or 'not recorded'})"] += 1
 
     # questionnaires
     q = {r["q_page"]: r for r in rows if r["trial_part"] == "questionnaire"}
@@ -162,6 +171,31 @@ def check(path):
     missing = [p for p in ("rof_pre", "rof_post", "fas", "sleep_night", "sleep_month") if p not in q]
     if missing:
         info.append(f"questionnaire pages missing: {missing} (expected in files from before they were added)")
+
+    # timing: minutes from the start to the end of each part
+    def at(part, last=False):
+        rs = [r for r in rows if r["trial_part"] == part]
+        return float(rs[-1 if last else 0]["time_elapsed"]) / 60000 if rs else None
+    t_consent, t_start = at("consent"), at("task_start")
+    t_task_end = float(ch[-1]["time_elapsed"]) / 60000 if ch else None
+    t_end = float(rows[-1]["time_elapsed"]) / 60000
+    parts = []
+    if t_consent is not None and t_start is not None:
+        parts.append(f"start to task {t_start:.1f}")
+    if t_start is not None and t_task_end is not None:
+        parts.append(f"task {t_task_end - t_start:.1f}")
+    if t_task_end is not None:
+        parts.append(f"after task {t_end - t_task_end:.1f}")
+    quiz = [r for r in rows if r["trial_part"] == "quiz"]
+    timing = {"total": t_end, "start": t_start, "task": (t_task_end - t_start) if t_start is not None and t_task_end is not None else None,
+              "after": (t_end - t_task_end) if t_task_end is not None else None, "quiz_attempts": len(quiz)}
+    info.append(f"minutes: total {t_end:.1f} ({', '.join(parts)}); quiz attempts {len(quiz)}")
+
+    if BLIND:
+        info.append(f"timeouts {sum(r['timed_out'] == 'true' for r in ch)}")
+        if end is not None and "lottery_entered" in end:
+            info.append(f"lottery_entered {end['lottery_entered']}, lottery_saved {end['lottery_saved']}")
+        return errs, info, timing
 
     # summary
     resp = [r for r in ch if r["timed_out"] != "true"]
@@ -182,14 +216,24 @@ def check(path):
                     ("rof_pre", "rof_mental_pre", "rof_physical_pre", "rof_post", "rof_mental_post", "rof_physical_post")))
     if end is not None and "lottery_entered" in end:
         info.append(f"lottery_entered {end['lottery_entered']}, lottery_saved {end['lottery_saved']}")
-    return errs, info
+    return errs, info, timing
 
 
-def main(paths):
-    bad = False
+BLIND = False
+
+
+def main(args):
+    global BLIND
+    import os
+    BLIND = "--blind" in args
+    paths = []
+    for a in (x for x in args if x != "--blind"):
+        paths += sorted(os.path.join(a, f) for f in os.listdir(a) if f.endswith(".csv")) if os.path.isdir(a) else [a]
+    bad, timings = False, []
     for path in paths:
         print(f"== {path}")
-        errs, info = check(path)
+        errs, info, timing = check(path)
+        timings.append(timing)
         for line in info:
             print("  " + line)
         if errs:
@@ -199,6 +243,12 @@ def main(paths):
                 print(f"    {k}: {n}")
         else:
             print("  all checks passed")
+    if len(timings) > 1:
+        def summ(key):
+            xs = [t[key] for t in timings if t[key] is not None]
+            return f"median {st.median(xs):.1f}, range {min(xs):.1f}-{max(xs):.1f}" if xs else "n/a"
+        print(f"\n== {len(timings)} files; minutes: total {summ('total')}; start to task {summ('start')}; "
+              f"task {summ('task')}; after task {summ('after')}")
     sys.exit(1 if bad else 0)
 
 

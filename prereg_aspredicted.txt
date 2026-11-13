@@ -1,0 +1,58 @@
+1) Have any data been collected for this study already?
+
+Yes, a small number of participants have already completed the study, but we have not looked at or analyzed their data.
+
+
+2) What's the main question being asked or hypothesis being tested in this study?
+
+Are people who are more fatigued, or who have slept less well, more biased toward immediate over delayed reward information when learning? We use the learning task from Cotet, Poensgen & Krajbich (2026, Study 2), in which each choice yields points twice: once immediately after the choice and once after the next choice. Both count equally, yet people weight the immediate points more heavily than the delayed points (an immediacy bias). We will estimate each participant's immediacy bias and relate it to self-reported fatigue and sleep.
+
+1) H1 (replication): Across participants, choices will be more strongly predicted by the immediate points than by the delayed points.
+2) H2 (fatigue): Participants who report more fatigue will show a larger immediacy bias, that is, a positive correlation between immediacy bias and each fatigue measure.
+3) H3 (sleep): Participants who report worse sleep will show a larger immediacy bias, that is, a negative correlation between immediacy bias and each sleep measure (higher scores = better sleep).
+
+
+3) Describe the key dependent variable(s) specifying how they will be measured.
+
+Learning task: Participants learn the values of 6 patterned circles over 105 trials (5 blocks of 21, each block containing every pair of circles once plus 6 trials in which both circles are the same). On each trial they choose the left (D key) or right (K key) circle within 3 seconds (otherwise the computer chooses at random and 5 points are subtracted). The chosen circle is highlighted for 500 ms, followed by a 500 ms blank, then a feedback screen for 2500 ms, then a 1000 ms blank. The feedback screen shows the circle just chosen with its immediate points (top) and the circle chosen on the previous trial with its delayed points (bottom). Each circle has a total value from 8 to 18 points (in steps of 2), split into an immediate and a delayed component that differ by 4 points (ascending: delayed larger; descending: immediate larger), plus 0 to 3 points of random noise on each component per trial. Points are entries in a lottery for $25 Amazon gift cards.
+
+Immediacy bias: Following Cotet et al. (2026), we will regress trial-level choice (1 = left, 0 = right) on the difference between the left and right circles in the average immediate points and in the average delayed points the participant has experienced for each circle up to that trial (both z-scored). Each participant's immediacy bias is their immediate coefficient minus their delayed coefficient. We will estimate this in two ways: (a) from a mixed-effects logistic regression with random intercepts and random slopes for both predictors across participants, and (b) from a separate logistic regression for each participant.
+
+Fatigue and sleep (all at the end of the session, after the task, unless noted):
+1) Rating of Fatigue (Micklewright et al., 2017): "Please use the following scale to indicate how fatigued/exhausted you are at the moment," plus the same item asking about mental/emotional and physical fatigue, each on a 0 (Not fatigued at all) to 10 (Total fatigue and exhaustion, nothing left) scale. These three items are asked both before the task (right after consent) and after the task.
+2) Fatigue Assessment Scale (Michielsen et al., 2003): 10 items about the past month, rated from 1 (Never) to 7 (Always), with items 4 and 10 reverse-scored and summed.
+3) Sleep last night: three items (e.g., "I slept well last night"), rated from 1 (Strongly disagree) to 7 (Strongly agree) and averaged, plus a single rating of overall sleep quality last night from 0 (Terrible) to 10 (Excellent), adapted from Snyder et al. (2018).
+4) Sleep over the last month: the same four items asked about the last month.
+
+
+4) How many and which conditions will participants be assigned to?
+
+Everything is fully within subjects.
+
+5) Specify exactly which analyses you will conduct to examine the main question/hypothesis.
+
+H1: In the mixed-effects logistic regression described above, we will test whether the coefficient for the immediate points is larger than the coefficient for the delayed points (likelihood ratio test comparing the model with separate coefficients to a model constraining them to be equal).
+
+H2 and H3: We will correlate each participant's immediacy bias with each fatigue measure (the three Rating of Fatigue items before and after the task, and the Fatigue Assessment Scale total) and each sleep measure (the last-night and last-month composites and sleep quality ratings). We will run these correlations for both estimates of immediacy bias (mixed-model and per-participant).
+
+
+6) Describe exactly how outliers will be defined and handled, and your precise rule(s) for excluding observations.
+
+Following Cotet et al. (2026), we will exclude participants whose accuracy (choosing the circle with the higher total value) is below 60% on trials in which both circles are ascending or both are descending. We will also exclude participants who pressed the same key on all trials on which they responded. At the trial level, we will exclude trials in which both circles are the same, trials from the first block, and trials in which the participant did not respond within 3 seconds.
+
+
+7) How many observations will be collected or what will determine sample size?
+
+Participants are undergraduates in the Questrom Behavioral Lab (URO pool), run in in-person lab sessions. We will collect data for 1 week (roughly 150 participants expected).
+
+
+8) Anything else you would like to pre-register?
+
+We will also explore:
+1) The change in the Rating of Fatigue items from before to after the task, and whether it relates to immediacy bias
+2) Accuracy on trials where the better circle is descending vs. ascending, as an alternative index of immediacy bias
+
+
+9) Type of study
+
+Observational/correlational study (no experimental manipulation), using a within-subjects learning task.

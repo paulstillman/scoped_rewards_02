@@ -640,10 +640,13 @@ timeline.push(...questionnaire_pages);
 // created 2026-11-12), so lottery files go to their own Drive folder, away from the data files.
 const LOTTERY_DATAPIPE_ID = '6O0GrvqXuztT';
 
+// Returns { ok, error }: `error` is DataPipe's error code (e.g. an experiment that isn't
+// collecting data) or the HTTP/network problem, so a failed save can be diagnosed from the
+// main data (lottery_save_error) without the email ever being stored there.
 async function save_lottery_entry(email, points) {
   const csv = 'email,points\n' + [email, points].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',') + '\n';
   const filename = `lottery_${jsPsych.randomization.randomID(16)}.csv`;
-  if (!SAVE) { console.log('would save lottery entry:', filename, csv); return true; }
+  if (!SAVE) { console.log('would save lottery entry:', filename, csv); return { ok: true, error: null }; }
   try {
     // DataPipe's plain save endpoint (the same one the pipe extension uses for its final file)
     const res = await fetch('https://pipe.jspsych.org/api/data/', {
@@ -652,10 +655,13 @@ async function save_lottery_entry(email, points) {
       body: JSON.stringify({ experimentID: LOTTERY_DATAPIPE_ID, filename: filename, data: csv }),
     });
     const body = await res.json().catch(() => null);
-    return res.ok && !(body && body.error);
+    if (res.ok && !(body && body.error)) return { ok: true, error: null };
+    const error = (body && (body.error || body.message)) || `HTTP ${res.status}`;
+    console.error('lottery entry could not be saved:', error, body);
+    return { ok: false, error: String(error) };
   } catch (e) {
     console.error('lottery entry could not be saved', e);
-    return false;
+    return { ok: false, error: 'network: ' + String(e && e.message || e) };
   }
 }
 
@@ -682,7 +688,9 @@ var task_end = {
     delete data.response;
     data.total_points = total_points;
     data.lottery_entered = email ? 1 : 0;
-    data.lottery_saved = email ? ((await save_lottery_entry(email, Math.max(total_points, 0))) ? 1 : 0) : null;
+    const saved = email ? await save_lottery_entry(email, Math.max(total_points, 0)) : null;
+    data.lottery_saved = saved ? (saved.ok ? 1 : 0) : null;
+    data.lottery_save_error = saved && !saved.ok ? saved.error : null;
   },
 };
 timeline.push(task_end);
