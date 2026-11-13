@@ -409,7 +409,9 @@ const instruction_pages = [
     mock_choice()),
 
   instr_page('Your points and the lottery', `
-    <p>Every point you earn is <b>an entry in a lottery</b> for a prize. The more points you earn, the more likely you are to win.</p>
+    <p>At the end of the study you can enter a <b>lottery for $25 Amazon gift cards</b>. We will draw <b>several winners</b>,
+    and each winner gets a $25 Amazon gift card.</p>
+    <p>Every point you earn is <b>one entry</b> in the lottery, so the more points you earn, the more likely you are to win.</p>
     <p>So try to earn as many points as you can.</p>`),
 
   instr_page('Summary', `
@@ -418,7 +420,7 @@ const instruction_pages = [
       <li>Each circle gives points <b>twice</b>: the <b class="${R1}">first points</b> right away (top), the <b class="${R2}">second points</b> in the next round (bottom).</li>
       <li>The first and second points from a circle are usually different, and both count equally.</li>
       <li>Each circle gives a different number of points on average.</li>
-      <li>Your goal is to earn as many points as possible: more points means more lottery entries.</li>
+      <li>Your goal is to earn as many points as possible: each point is one entry in the lottery for $25 Amazon gift cards (several winners will be drawn).</li>
     </ul>
     <p>Click &ldquo;Next&rdquo; to go to the quiz. You can still go back to the instructions first.</p>`),
 ];
@@ -629,15 +631,57 @@ timeline.push(...questionnaire_pages);
 
 /* ---------- end ---------- */
 
+// The lottery email is kept OUT of the main data: it is read from the form in on_finish and
+// removed from the row before jsPsych records it (on_finish runs before the data is stored), and
+// is saved as its own small file (email + points) under a random filename with no pid in it.
+// LOTTERY_DATAPIPE_ID is a separate DataPipe experiment ("scoped_rewards lottery", Google Drive,
+// created 2026-11-12), so lottery files go to their own Drive folder, away from the data files.
+const LOTTERY_DATAPIPE_ID = '6O0GrvqXuztT';
+
+async function save_lottery_entry(email, points) {
+  const csv = 'email,points\n' + [email, points].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',') + '\n';
+  const filename = `lottery_${jsPsych.randomization.randomID(16)}.csv`;
+  if (!SAVE) { console.log('would save lottery entry:', filename, csv); return true; }
+  try {
+    // DataPipe's plain save endpoint (the same one the pipe extension uses for its final file)
+    const res = await fetch('https://pipe.jspsych.org/api/data/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: '*/*' },
+      body: JSON.stringify({ experimentID: LOTTERY_DATAPIPE_ID, filename: filename, data: csv }),
+    });
+    const body = await res.json().catch(() => null);
+    return res.ok && !(body && body.error);
+  } catch (e) {
+    console.error('lottery entry could not be saved', e);
+    return false;
+  }
+}
+
 var task_end = {
-  type: jsPsychHtmlKeyboardResponse,
-  stimulus: () => `<div class="instr_center">
-    <p>Thank you, you have finished the study!</p>
-    <p>In the task you earned <b>${total_points} points</b>, which gives you ${Math.max(total_points, 0)} entries in the lottery.</p>
-    <p>Press the <b>space bar</b> to continue.</p></div>`,
-  choices: [' '],
+  type: jsPsychSurveyHtmlForm,
+  preamble: () => `<div class="end_box">
+    <h2>Thank you, you have finished the study!</h2>
+    <p>In the task you earned <b>${total_points} points</b>, which gives you
+       <b>${Math.max(total_points, 0)} ${Math.max(total_points, 0) === 1 ? 'entry' : 'entries'}</b>
+       in the lottery for <b>$25 Amazon gift cards</b> (several winners will be drawn).</p>
+  </div>`,
+  html: `<div class="end_box">
+    <p>To enter the lottery, type your email address below. We will only use it to contact you if you win.</p>
+    <p><input type="email" name="lottery_email" class="end_email" placeholder="your email address" autocomplete="off"></p>
+    <p class="end_note"><b>Entering your email is optional.</b> If you'd rather not enter the lottery, leave it blank and click &ldquo;Finish&rdquo;.
+      Your email is saved in a separate file from your answers in this study. However, because that file also records your
+      points, your responses would technically no longer be completely anonymous if you enter it.</p>
+  </div>`,
+  button_label: 'Finish',
   data: { trial_part: 'task_end' },
-  on_finish: (data) => { data.total_points = total_points; },
+  on_finish: async function (data) {
+    const email = String((data.response && data.response.lottery_email) || '').trim();
+    // keep the email out of the main data file
+    delete data.response;
+    data.total_points = total_points;
+    data.lottery_entered = email ? 1 : 0;
+    data.lottery_saved = email ? ((await save_lottery_entry(email, Math.max(total_points, 0))) ? 1 : 0) : null;
+  },
 };
 timeline.push(task_end);
 
