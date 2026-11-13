@@ -121,3 +121,17 @@ body {
 .quiz_feedback > p { text-align: center; }
 .quiz_ok { color: #5fd35f; font-weight: bold; }
 .quiz_wrong { color: #ff6b6b; font-weight: bold; }
+
+
+/* questionnaires (questionnaires.js): one item = prompt + a grid of labels over radio buttons */
+.q_preamble { max-width: 850px; margin: 30px auto 10px; text-align: left; line-height: 1.5; }
+.q_page { max-width: 850px; margin: 0 auto 20px; text-align: left; }
+.q_item { margin: 28px 0 34px; padding-bottom: 18px; border-bottom: 1px solid #333333; }
+.q_prompt { line-height: 1.5; margin-bottom: 14px; }
+.q_scale { display: grid; column-gap: 4px; row-gap: 6px; align-items: end; text-align: center; }
+.q_band { grid-row: 1; font-size: 14px; line-height: 1.25; color: #dddddd; padding: 0 2px 4px; align-self: end; }
+.q_band_span { border-bottom: 1px solid #888888; }
+.q_option { grid-row: 2; display: flex; flex-direction: column; align-items: center; cursor: pointer; padding: 4px 0; }
+.q_option input { width: 18px; height: 18px; margin: 0 0 4px; cursor: pointer; accent-color: rgb(5, 157, 190); }
+.q_num { font-size: 15px; color: #bbbbbb; }
+.q_option:hover .q_num { color: white; }

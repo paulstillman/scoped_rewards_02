@@ -547,13 +547,18 @@ var learning_block = {
 timeline.push(learning_block);
 
 
+/* ---------- questionnaires (right after the task; defined in questionnaires.js, wording in questionnaires.md) ---------- */
+
+timeline.push(...questionnaire_pages);
+
+
 /* ---------- end ---------- */
 
 var task_end = {
   type: jsPsychHtmlKeyboardResponse,
   stimulus: () => `<div class="instr_center">
-    <p>You have finished the task!</p>
-    <p>You earned <b>${total_points} points</b>, which gives you ${Math.max(total_points, 0)} entries in the lottery.</p>
+    <p>Thank you, you have finished the study!</p>
+    <p>In the task you earned <b>${total_points} points</b>, which gives you ${Math.max(total_points, 0)} entries in the lottery.</p>
     <p>Press the <b>space bar</b> to continue.</p></div>`,
   choices: [' '],
   data: { trial_part: 'task_end' },
@@ -561,5 +566,10 @@ var task_end = {
 };
 timeline.push(task_end);
 
+
+// ?qonly (testing only, with ?nosave): skip straight to the questionnaires
+if (NOSAVE && new URLSearchParams(location.search).has('qonly')) {
+  timeline = [...questionnaire_pages, task_end];
+}
 
 jsPsych.run(timeline);
