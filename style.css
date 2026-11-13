@@ -119,7 +119,7 @@ body {
 .mock_pointer { font-size: 30px; line-height: 1; margin-left: -14px; }
 .mock_callout_dim { color: #888888; }
 .reward_first, .mock_callout.reward_first { color: #f5c242; }
-.reward_second, .mock_callout.reward_second { color: #5ec8f2; }
+.reward_second, .mock_callout.reward_second { color: #c792ea; }
 
 
 /* quiz */
@@ -145,3 +145,25 @@ body {
 .q_option input { width: 18px; height: 18px; margin: 0 0 4px; cursor: pointer; accent-color: rgb(5, 157, 190); }
 .q_num { font-size: 15px; color: #bbbbbb; }
 .q_option:hover .q_num { color: white; }
+
+
+/* "How each round works": four mock screens (2 x 2) with SVG arrows drawn over them (exp.js:
+   rounds_diagram / draw_round_arrows). Padding leaves lanes above and to the right for the
+   arrow from the Round 1 choice to its second points. */
+.rd { --rd-first: #f5c242; --rd-second: #c792ea; position: relative; width: fit-content; margin: 4px auto 0; padding: 26px 175px 2px 0; }
+.rd_grid { display: grid; grid-template-columns: 240px 150px; column-gap: 140px; row-gap: 12px; align-items: center; }
+.rd_panel { display: flex; flex-direction: column; align-items: flex-start; }
+.rd_caption { font-size: 14px; color: #cccccc; margin-bottom: 5px; white-space: nowrap; }
+.rd_note { font-size: 13px; color: #aaaaaa; margin-top: 5px; white-space: nowrap; }
+.rd_screen { border: 1px solid #ffffff; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.rd_choice { width: 240px; height: 140px; gap: 44px; }
+.rd_feedback { width: 150px; height: 168px; flex-direction: column; gap: 18px; }
+.rd_slot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rd_key { font-size: 13px; color: #cccccc; }
+.rd_disc { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+           font-size: 19px; font-weight: bold; color: white; box-sizing: border-box; }
+.rd_disc.rd_dark_text { color: black; }
+.rd_disc.rd_blank { border: 2px solid white; }
+.rd_disc.rd_chosen { box-shadow: 0 0 0 5px rgb(5, 157, 190); }
+.rd_arrows { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.rd_label { font-family: 'Open Sans', Arial, sans-serif; font-size: 13px; font-weight: bold; }
