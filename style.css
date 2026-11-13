@@ -154,7 +154,7 @@ body {
 .rd_grid { display: grid; grid-template-columns: 240px 150px; column-gap: 140px; row-gap: 12px; align-items: center; }
 .rd_panel { display: flex; flex-direction: column; align-items: flex-start; }
 .rd_caption { font-size: 14px; color: #cccccc; margin-bottom: 5px; white-space: nowrap; }
-.rd_note { font-size: 13px; color: #aaaaaa; margin-top: 5px; white-space: nowrap; }
+.rd_note { font-size: 13px; color: #aaaaaa; margin-top: 5px; white-space: nowrap; min-height: 1.3em; }
 .rd_screen { border: 1px solid #ffffff; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
 .rd_choice { width: 240px; height: 140px; gap: 44px; }
 .rd_feedback { width: 150px; height: 168px; flex-direction: column; gap: 18px; }
@@ -166,4 +166,9 @@ body {
 .rd_disc.rd_blank { border: 2px solid white; }
 .rd_disc.rd_chosen { box-shadow: 0 0 0 5px rgb(5, 157, 190); }
 .rd_arrows { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.rd_hidden { visibility: hidden; }
+.rd_new { animation: rd_fade 0.6s ease-out; }
+@keyframes rd_fade { from { opacity: 0; } to { opacity: 1; } }
+.rd_text { max-width: 900px; margin: 0 auto 6px; min-height: 84px; line-height: 1.55; font-size: 18px; text-align: left; }
+.rd_stepnum { font-size: 18px; color: #999999; }
 .rd_label { font-family: 'Open Sans', Arial, sans-serif; font-size: 13px; font-weight: bold; }

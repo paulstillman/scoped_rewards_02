@@ -286,11 +286,15 @@ const instr_wide = (title, top, mock, bottom = '') => `
 
 const R1 = 'reward_first', R2 = 'reward_second'; // colors for first / second rewards
 
-// One-page example of two rounds: four mock screens in a 2 x 2 grid (Round 1 choice -> feedback,
-// Round 2 choice -> feedback), with arrows drawn on top by draw_round_arrows():
-//   gold: Round 1 choice -> its first points (Round 1 feedback, top)
-//   blue: Round 1 choice -> its second points (Round 2 feedback, bottom), routed around the right
-//   gold: Round 2 choice -> its first points (Round 2 feedback, top)
+// Example of two rounds, walked through over ROUND_STEPS instruction pages. Every page has the
+// same layout (four mock screens in a 2 x 2 grid: Round 1 choice -> feedback, Round 2 choice ->
+// feedback); each step reveals the next piece, with things not yet revealed hidden but still taking
+// up space, so nothing moves between pages. Newly revealed pieces fade in. Arrows are drawn on top
+// by draw_round_arrows():
+//   gold   (step 2): Round 1 choice -> its first points (Round 1 feedback, top)
+//   gold   (step 4): Round 2 choice -> its first points (Round 2 feedback, top)
+//   purple (step 5): Round 1 choice -> its second points (Round 2 feedback, bottom), around the top and right
+const ROUND_STEPS = 6;
 const rd_disc = (shade, label = '', anchor = '', extra = '') =>
   `<div class="rd_disc ${extra}" style="background:${shade}" ${anchor ? `data-anchor="${anchor}"` : ''}>${label}</div>`;
 const rd_choice = (left, right, chosen, anchor) => `
@@ -299,17 +303,20 @@ const rd_choice = (left, right, chosen, anchor) => `
     <div class="rd_slot">${rd_disc(right, '', chosen === 'right' ? anchor : '', chosen === 'right' ? 'rd_chosen' : '')}<div class="rd_key">K key</div></div>
   </div>`;
 const rd_feedback = (top, bottom) => `<div class="rd_screen rd_feedback">${top}${bottom}</div>`;
-const rd_panel = (caption, html, note = '') =>
-  `<div class="rd_panel"><div class="rd_caption">${caption}</div>${html}${note ? `<div class="rd_note">${note}</div>` : ''}</div>`;
+const rd_panel = (cls, caption, html, note = '') =>
+  `<div class="rd_panel ${cls}"><div class="rd_caption">${caption}</div>${html}<div class="rd_note">${note}</div></div>`;
 
-function rounds_diagram() {
-  return `<div class="rd" id="rounds_diagram">
+function rounds_diagram(step) {
+  // hidden until its step; fades in on its own step
+  const at = (s) => (step < s ? 'rd_hidden' : step === s ? 'rd_new' : '');
+  return `<div class="rd" id="rounds_diagram" data-step="${step}">
     <div class="rd_grid">
-      ${rd_panel('<b>Round 1:</b> choice', rd_choice(GRAY.white, GRAY.dark, 'right', 'r1_choice'), 'You choose the dark gray circle')}
-      ${rd_panel('<b>Round 1:</b> feedback', rd_feedback(rd_disc(GRAY.dark, '+2', 'r1_top'), rd_disc('transparent', '', '', 'rd_blank')),
+      ${rd_panel(at(1), '<b>Round 1:</b> choice', rd_choice(GRAY.white, GRAY.dark, 'right', 'r1_choice'), 'You choose the dark gray circle')}
+      ${rd_panel(at(2), '<b>Round 1:</b> feedback', rd_feedback(rd_disc(GRAY.dark, '+2', 'r1_top'), rd_disc('transparent', '', '', 'rd_blank')),
         'Bottom is empty in Round 1')}
-      ${rd_panel('<b>Round 2:</b> choice', rd_choice(GRAY.white, GRAY.light, 'right', 'r2_choice'), 'You choose the light gray circle')}
-      ${rd_panel('<b>Round 2:</b> feedback', rd_feedback(rd_disc(GRAY.light, '+5', 'r2_top', 'rd_dark_text'), rd_disc(GRAY.dark, '+4', 'r2_bottom')))}
+      ${rd_panel(at(3), '<b>Round 2:</b> choice', rd_choice(GRAY.white, GRAY.light, 'right', 'r2_choice'), 'You choose the light gray circle')}
+      ${rd_panel(at(4), '<b>Round 2:</b> feedback', rd_feedback(rd_disc(GRAY.light, '+5', 'r2_top', 'rd_dark_text'),
+        rd_disc(GRAY.dark, '+4', 'r2_bottom', at(5))))}
     </div>
     <svg class="rd_arrows" aria-hidden="true"></svg>
   </div>`;
@@ -318,6 +325,7 @@ function rounds_diagram() {
 function draw_round_arrows() {
   const root = document.getElementById('rounds_diagram');
   if (!root) return;
+  const step = Number(root.dataset.step);
   const svg = root.querySelector('.rd_arrows');
   const box = root.getBoundingClientRect();
   const circle = (name) => {
@@ -327,32 +335,52 @@ function draw_round_arrows() {
   const c1 = circle('r1_choice'), t1 = circle('r1_top'), c2 = circle('r2_choice'), t2 = circle('r2_top'), b2 = circle('r2_bottom');
   const grid = root.querySelector('.rd_grid').getBoundingClientRect();
   const gap = 7; // space between arrow ends and circles
-  const top_y = 8;                                  // the blue arrow runs above everything...
+  const top_y = 8;                                  // the purple arrow runs above everything...
   const right_x = grid.right - box.left + 40;       // ...and down the right-hand side
   const k = 14;                                     // corner radius
 
   const gold = getComputedStyle(root).getPropertyValue('--rd-first').trim() || '#f5c242';
-  const blue = getComputedStyle(root).getPropertyValue('--rd-second').trim() || '#5ec8f2';
+  const purple = getComputedStyle(root).getPropertyValue('--rd-second').trim() || '#c792ea';
   const marker = (id, color) => `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${color}"/></marker>`;
-  const line = (a, b, color, id) =>
-    `<path d="M${a.x + a.r + gap},${a.y} L${b.x - b.r - gap},${b.y}" stroke="${color}" stroke-width="3" fill="none" marker-end="url(#${id})"/>`;
-  const label = (x, y, color, lines, anchor = 'middle') => `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}" class="rd_label">${
-    lines.map((s, i) => `<tspan x="${x}" dy="${i ? '1.2em' : 0}">${s}</tspan>`).join('')}</text>`;
+  const fade = (s) => (step === s ? 'class="rd_new"' : '');
+  const line = (a, b, color, id, s) =>
+    `<path ${fade(s)} d="M${a.x + a.r + gap},${a.y} L${b.x - b.r - gap},${b.y}" stroke="${color}" stroke-width="3" fill="none" marker-end="url(#${id})"/>`;
+  const label = (x, y, color, lines, s, anchor = 'middle') => `<text ${fade(s)} x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}" style="font: bold 13px 'Open Sans', Arial, sans-serif">${
+    lines.map((str, i) => `<tspan x="${x}" dy="${i ? '1.2em' : 0}">${str}</tspan>`).join('')}</text>`;
 
   const sx = c1.x, sy = c1.y - c1.r - gap, ex = b2.x + b2.r + gap, ey = b2.y;
-  const blue_path = `M${sx},${sy} V${top_y + k} Q${sx},${top_y} ${sx + k},${top_y} H${right_x - k} ` +
+  const purple_path = `M${sx},${sy} V${top_y + k} Q${sx},${top_y} ${sx + k},${top_y} H${right_x - k} ` +
     `Q${right_x},${top_y} ${right_x},${top_y + k} V${ey - k} Q${right_x},${ey} ${right_x - k},${ey} H${ex}`;
 
   svg.setAttribute('width', box.width);
   svg.setAttribute('height', box.height);
-  svg.innerHTML = `<defs>${marker('rd_gold', gold)}${marker('rd_blue', blue)}</defs>
-    ${line(c1, t1, gold, 'rd_gold')}
-    ${line(c2, t2, gold, 'rd_gold')}
-    <path d="${blue_path}" stroke="${blue}" stroke-width="3" fill="none" marker-end="url(#rd_blue)"/>
-    ${label((c1.x + t1.x) / 2 + 10, (c1.y + t1.y) / 2 - 36, gold, ['first points', '(right away)'])}
-    ${label((c2.x + t2.x) / 2 + 10, (c2.y + t2.y) / 2 - 36, gold, ['first points', '(right away)'])}
-    ${label(right_x + 10, (top_y + ey) / 2, blue, ['second points', 'from the Round 1', 'choice (next round)'], 'start')}`;
+  svg.innerHTML = `<defs>${marker('rd_gold', gold)}${marker('rd_purple', purple)}</defs>
+    ${step >= 2 ? line(c1, t1, gold, 'rd_gold', 2) + label((c1.x + t1.x) / 2 + 10, (c1.y + t1.y) / 2 - 36, gold, ['first points', '(right away)'], 2) : ''}
+    ${step >= 4 ? line(c2, t2, gold, 'rd_gold', 4) + label((c2.x + t2.x) / 2 + 10, (c2.y + t2.y) / 2 - 36, gold, ['first points', '(right away)'], 4) : ''}
+    ${step >= 5 ? `<path ${fade(5)} d="${purple_path}" stroke="${purple}" stroke-width="3" fill="none" marker-end="url(#rd_purple)"/>` +
+      label(right_x + 10, (top_y + ey) / 2, purple, ['second points', 'from the Round 1', 'choice (next round)'], 5, 'start') : ''}`;
 }
+
+// the text shown above the diagram at each step (fixed-height box, so the diagram doesn't move)
+const round_step_text = {
+  1: `Every choice gives you points <b>twice</b>: once <b>immediately</b> after you choose, and once more after you make your
+      <b>next</b> choice. Here is an example of two rounds. Click &ldquo;Next&rdquo; to go through it step by step.<br>
+      <b>Round 1:</b> you see two circles. Say you press K to choose the <b>dark gray</b> circle.`,
+  2: `Right after you choose, the circle you chose appears on <b>top</b>, with its <b class="${R1}">first points</b>: <b>+2</b>.<br>
+      In the first round, the bottom circle is empty.`,
+  3: `<b>Round 2:</b> two circles appear again. Say this time you press K to choose the <b>light gray</b> circle.`,
+  4: `Again, the circle you just chose appears on <b>top</b>, with its <b class="${R1}">first points</b>: <b>+5</b>.`,
+  5: `On the <b>bottom</b> is the circle you chose in the round <b>before</b> (dark gray), with its <b class="${R2}">second points</b>: <b>+4</b>.`,
+  6: `So the dark gray circle gave you <b class="${R1}">2</b> + <b class="${R2}">4</b> = <b>6 points</b> in total.
+      The first and second points from a circle are usually different, and both count equally.
+      It works this way in every round: <b>top</b> = the circle you just chose, <b>bottom</b> = the circle you chose in the round before.`,
+};
+const round_step_page = (step) => `
+  <div class="instr_wide">
+    <h2>How each round works <span class="rd_stepnum">(${step} of ${ROUND_STEPS})</span></h2>
+    <div class="rd_text">${round_step_text[step]}</div>
+    ${rounds_diagram(step)}
+  </div>`;
 window.addEventListener('resize', () => draw_round_arrows());
 
 
@@ -368,14 +396,7 @@ const instruction_pages = [
     <p>In the task the circles have patterns on them. In these instructions they are shades of gray.</p>`,
     mock_choice()),
 
-  instr_wide('How each round works', `
-    <p>Each circle gives you points <b>twice</b>: its <b class="${R1}">first points</b> right after you choose it
-    (shown on <b>top</b>), and its <b class="${R2}">second points</b> in the <b>next round</b>, after your next choice
-    (shown on the <b>bottom</b>). Here is an example of two rounds:</p>`,
-    rounds_diagram(),
-    `<p>So the <b>dark gray</b> circle chosen in Round 1 gave <b class="${R1}">2</b> + <b class="${R2}">4</b> = <b>6 points</b>
-     in total. The first and second points from a circle are usually different, and both count equally.
-     It works this way in every round.</p>`),
+  ...Array.from({ length: ROUND_STEPS }, (_, i) => round_step_page(i + 1)),
 
   instr_page('Where the points come from', `
     <p>The points depend on the circle you choose and on chance. <b>Each circle gives a different number of points on average</b>,
