@@ -64,8 +64,10 @@ const timing = {
   choice_limit: 3000,   // ms to choose, then a random pick and a penalty
   highlight: 500,       // chosen disc ringed before the screen clears
   timeout_message: 1000,
-  feedback: 2000,
-  gap: 500,             // blank screen after each choice screen and each feedback screen (original: 2-6 s jitter for eye tracking)
+  feedback: 2500,       // points on screen (original: 2 s, about 2.5 s in practice); raised from 2000 on 2026-11-13
+  gap: 500,             // blank screen after each choice screen (and after the start/break screens)
+  between_trials: 1000, // blank screen after each feedback screen, before the next choice; raised from 500 on 2026-11-13
+  // (original: 2-6 s jittered fixation before every choice and every feedback screen, for eye tracking)
 };
 // ?fast (testing only, with ?nosave): all task durations x 0.1
 if (NOSAVE && new URLSearchParams(location.search).has('fast')) {
@@ -597,7 +599,7 @@ var learning_feedback = {
   },
   choices: 'NO_KEYS',
   trial_duration: timing.feedback,
-  post_trial_gap: timing.gap,
+  post_trial_gap: timing.between_trials,
   data: { trial_part: 'learn_feedback' },
   on_finish: function (data) {
     data.learn_trial = jsPsych.evaluateTimelineVariable('learn_trial');
