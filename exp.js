@@ -251,8 +251,8 @@ const dark_text = (shade) => (shade === GRAY.dark ? '' : 'mock_dark_text');
 // choice screen: two circles with their key labels; `chosen` = 'left'/'right' rings that circle
 const mock_choice = (left = GRAY.white, right = GRAY.dark, chosen = null) => `
   <div class="mock_screen mock_row">
-    <div class="mock_slot">${mock_disc(left, '', chosen === 'left' ? 'mock_chosen' : '')}<div class="mock_key">&larr; key</div></div>
-    <div class="mock_slot">${mock_disc(right, '', chosen === 'right' ? 'mock_chosen' : '')}<div class="mock_key">&rarr; key</div></div>
+    <div class="mock_slot">${mock_disc(left, '', chosen === 'left' ? 'mock_chosen' : '')}<div class="mock_key">D key</div></div>
+    <div class="mock_slot">${mock_disc(right, '', chosen === 'right' ? 'mock_chosen' : '')}<div class="mock_key">K key</div></div>
   </div>`;
 
 // feedback screen (no labels): used by the quiz
@@ -290,7 +290,7 @@ const instruction_pages = [
 
   instr_page('Your choices', `
     <p>In each round you will see <b>two circles</b> and choose one of them.</p>
-    <p>Press the <b>LEFT arrow key</b> (&larr;) to choose the left circle, or the <b>RIGHT arrow key</b> (&rarr;) to choose the right circle.</p>
+    <p>Press the <b>D</b> key to choose the left circle, or the <b>K</b> key to choose the right circle.</p>
     <p>In the task the circles have patterns on them. In these instructions they are shades of gray.</p>`,
     mock_choice()),
 
@@ -346,7 +346,7 @@ const instruction_pages = [
 
   instr_page('Summary', `
     <ul>
-      <li>In each round you choose between <b>2 circles</b>, with the <b>&larr;</b> or <b>&rarr;</b> arrow key, within <b>3 seconds</b>.</li>
+      <li>In each round you choose between <b>2 circles</b>, with the <b>D</b> (left) or <b>K</b> (right) key, within <b>3 seconds</b>.</li>
       <li>Each circle gives <b>2 rewards</b>: the <b class="${R1}">first</b> right away (top), the <b class="${R2}">second</b> in the next round (bottom).</li>
       <li>The first and second rewards from a circle are usually different, and both count equally.</li>
       <li>Each circle has a different average reward.</li>
@@ -462,8 +462,8 @@ var task_start = {
     <div class="disc_lineup">${jsPsych.randomization.shuffle(disc_images).map(src =>
       `<div class="disc disc_small"><img src="${src}"></div>`).join('')}</div>
     <p>Which circles appear in each round is random. Sometimes both circles are the same.</p>
-    <p>Use the <b>LEFT</b> and <b>RIGHT arrow keys</b> to choose. You have 3 seconds.</p>
-    <p>Put your fingers on the arrow keys, and press the <b>space bar</b> to begin.</p>
+    <p>Use the <b>D</b> key (left) and the <b>K</b> key (right) to choose. You have 3 seconds.</p>
+    <p>Put your fingers on the D and K keys, and press the <b>space bar</b> to begin.</p>
   </div>`,
   choices: [' '],
   post_trial_gap: timing.gap,
@@ -535,7 +535,7 @@ var learning_break = {
   timeline: [{
     type: jsPsychHtmlKeyboardResponse,
     stimulus: `<div class="instr_center"><p>You are halfway done! Take a short break if you like.</p>
-      <p>When you are ready to continue, put your fingers on the arrow keys and press the <b>space bar</b>.</p></div>`,
+      <p>When you are ready to continue, put your fingers on the D and K keys and press the <b>space bar</b>.</p></div>`,
     choices: [' '],
     post_trial_gap: timing.gap,
     data: { trial_part: 'break' },
