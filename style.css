@@ -41,13 +41,23 @@ body {
 .disc_top    { top: 27%; left: 50%; }
 .disc_bottom { top: 73%; left: 50%; }
 .disc_chosen { border: 8px solid rgb(5, 157, 190); }
+/* the points sit on a black circle (a bit larger than the discs' black centers), so two-digit
+   numbers never run onto the pattern */
 .disc_points {
     position: absolute;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    font-size: min(5vw, 8vh);
+    width: 48%;
+    height: 48%;
+    border-radius: 50%;
+    background: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: min(4vw, 6.4vh);
     font-weight: bold;
     color: white;
+    letter-spacing: -0.02em;
 }
 .disc_message {
     position: fixed;

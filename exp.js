@@ -237,6 +237,9 @@ var consent = {
 };
 timeline.push(preload, consent);
 
+// fatigue ratings before the task (asked again right after it; see questionnaires.js)
+timeline.push(rof_pre_page);
+
 
 /* ---------- instructions (rewritten from the original slides; lottery instead of cash) ---------- */
 
@@ -285,6 +288,7 @@ const R1 = 'reward_first', R2 = 'reward_second'; // colors for first / second re
 
 const instruction_pages = [
   instr_page('Welcome!', `
+    <p>In this task, <b>your goal is to earn as many points as possible.</b></p>
     <p>Please read the instructions carefully. You can go back and forth through them with the buttons below.</p>
     <p>After the instructions there will be a <b>short quiz</b> to check that you understood the task.</p>`),
 
@@ -295,14 +299,14 @@ const instruction_pages = [
     mock_choice()),
 
   instr_wide('Round 1', `
-    <p>Each circle gives you <b>2 rewards</b>, in points.</p>
+    <p>Each circle gives you points <b>twice</b>: once right after you choose it, and once more in the next round.</p>
     <p>Say you choose the <b>dark gray</b> circle. Right after you choose, you see the circle you chose on top,
-    with its <b class="${R1}">first reward</b>.</p>`,
+    with the <b class="${R1}">first points</b> it gave you.</p>`,
     sequence(
       panel('You choose the dark gray circle', mock_choice(GRAY.white, GRAY.dark, 'right')),
       panel('Feedback', mock_feedback_labeled(
         mock_disc(GRAY.dark, '+2'), mock_empty,
-        callout(R1, '<b>First reward</b> of the circle you just chose (dark gray)'),
+        callout(R1, '<b>First points</b> from the circle you just chose (dark gray)'),
         callout('mock_callout_dim', 'Empty in the first round')))),
     `<p>In the first round, the bottom circle is empty.</p>`),
 
@@ -312,27 +316,27 @@ const instruction_pages = [
       panel('You choose the light gray circle', mock_choice(GRAY.light, GRAY.white, 'left')),
       panel('Feedback', mock_feedback_labeled(
         mock_disc(GRAY.light, '+5', 'mock_dark_text'), mock_disc(GRAY.dark, '+4'),
-        callout(R1, '<b>First reward</b> of the circle you just chose (light gray)'),
-        callout(R2, '<b>Second reward</b> of the circle you chose in the round before (dark gray)')))),
-    `<p><b>Top:</b> the circle you just chose, with its <b class="${R1}">first reward</b>.
-     <b>Bottom:</b> the circle you chose in the round before, with its <b class="${R2}">second reward</b>.</p>
+        callout(R1, '<b>First points</b> from the circle you just chose (light gray)'),
+        callout(R2, '<b>Second points</b> from the circle you chose in the round before (dark gray)')))),
+    `<p><b>Top:</b> the circle you just chose, with its <b class="${R1}">first points</b>.
+     <b>Bottom:</b> the circle you chose in the round before, with its <b class="${R2}">second points</b>.</p>
      <p>It works this way in every round.</p>`),
 
   instr_wide('Adding it up', `
-    <p>Both rewards count equally toward your points. So the <b>dark gray</b> circle you chose in Round 1 gave you
+    <p>The first and second points count equally. So the <b>dark gray</b> circle you chose in Round 1 gave you
     <b class="${R1}">2</b> + <b class="${R2}">4</b> = <b>6 points</b> in total.</p>`,
     sequence(
       panel('Round 1 feedback', mock_feedback_labeled(
         mock_disc(GRAY.dark, '+2', 'mock_focus'), mock_empty,
-        callout(R1, 'Dark gray: first reward'), '<div class="mock_callout"></div>')),
+        callout(R1, 'Dark gray: first points'), '<div class="mock_callout"></div>')),
       panel('Round 2 feedback', mock_feedback_labeled(
         mock_disc(GRAY.light, '+5', 'mock_dark_text'), mock_disc(GRAY.dark, '+4', 'mock_focus'),
-        '<div class="mock_callout"></div>', callout(R2, 'Dark gray: second reward')))),
-    `<p>The first and second rewards from a circle are usually different.</p>`),
+        '<div class="mock_callout"></div>', callout(R2, 'Dark gray: second points')))),
+    `<p>The first and second points from a circle are usually different.</p>`),
 
   instr_page('Where the points come from', `
-    <p>The rewards depend on the circle you choose and on chance. <b>Each circle has a different average reward</b>,
-    but there is some randomness, so each reward can vary by a few points from round to round.</p>
+    <p>The points depend on the circle you choose and on chance. <b>Each circle gives a different number of points on average</b>,
+    but there is some randomness, so the points can vary a little from round to round.</p>
     <p>Which two circles appear in each round is random and does not depend on your choices. Sometimes both circles are the same.</p>`),
 
   instr_page('Be quick', `
@@ -347,10 +351,10 @@ const instruction_pages = [
   instr_page('Summary', `
     <ul>
       <li>In each round you choose between <b>2 circles</b>, with the <b>D</b> (left) or <b>K</b> (right) key, within <b>3 seconds</b>.</li>
-      <li>Each circle gives <b>2 rewards</b>: the <b class="${R1}">first</b> right away (top), the <b class="${R2}">second</b> in the next round (bottom).</li>
-      <li>The first and second rewards from a circle are usually different, and both count equally.</li>
-      <li>Each circle has a different average reward.</li>
-      <li>More points means more lottery entries.</li>
+      <li>Each circle gives points <b>twice</b>: the <b class="${R1}">first points</b> right away (top), the <b class="${R2}">second points</b> in the next round (bottom).</li>
+      <li>The first and second points from a circle are usually different, and both count equally.</li>
+      <li>Each circle gives a different number of points on average.</li>
+      <li>Your goal is to earn as many points as possible: more points means more lottery entries.</li>
     </ul>
     <p>Click &ldquo;Next&rdquo; to go to the quiz. You can still go back to the instructions first.</p>`),
 ];
@@ -377,17 +381,17 @@ const quiz_examples = `
 const quiz_questions = [
   {
     name: 'q1', prompt: 'What does the top number (+4) in Round 31 show?',
-    options: ['The first reward for the dark gray circle', 'Nothing relevant to the task',
-      'The first reward for the white circle', 'The second reward for the dark gray circle'],
-    correct: 'The first reward for the dark gray circle',
-    explain: 'The top circle is the one just chosen, and its number is its first reward.',
+    options: ['The first points from the dark gray circle', 'Nothing relevant to the task',
+      'The first points from the white circle', 'The second points from the dark gray circle'],
+    correct: 'The first points from the dark gray circle',
+    explain: 'The top circle is the one just chosen, and its number is the first points it gave.',
   },
   {
     name: 'q2', prompt: 'What does the bottom number (+9) in Round 31 show?',
-    options: ['Nothing relevant to the task', 'The first reward for the white circle',
-      'The second reward for the white circle', 'The first reward for the dark gray circle'],
-    correct: 'The second reward for the white circle',
-    explain: 'The bottom circle is the one chosen in the round before, and its number is its second reward.',
+    options: ['Nothing relevant to the task', 'The first points from the white circle',
+      'The second points from the white circle', 'The first points from the dark gray circle'],
+    correct: 'The second points from the white circle',
+    explain: 'The bottom circle is the one chosen in the round before, and its number is the second points it gave.',
   },
   {
     name: 'q3', prompt: 'How many points did you get in Round 31?',
@@ -399,7 +403,7 @@ const quiz_questions = [
     name: 'q4', prompt: 'In total, how many points did the dark gray circle (chosen in Round 31) give you?',
     options: ['12', '16', '13'],
     correct: '12',
-    explain: 'Its first reward was 4 (Round 31, top) and its second reward was 8 (Round 32, bottom): 4 + 8 = 12.',
+    explain: 'Its first points were 4 (Round 31, top) and its second points were 8 (Round 32, bottom): 4 + 8 = 12.',
   },
   {
     name: 'q5', prompt: 'Which circle was chosen in Round 32?',
@@ -462,6 +466,7 @@ var task_start = {
     <div class="disc_lineup">${jsPsych.randomization.shuffle(disc_images).map(src =>
       `<div class="disc disc_small"><img src="${src}"></div>`).join('')}</div>
     <p>Which circles appear in each round is random. Sometimes both circles are the same.</p>
+    <p>Remember, your goal is to earn <b>as many points as possible</b>.</p>
     <p>Use the <b>D</b> key (left) and the <b>K</b> key (right) to choose. You have 3 seconds.</p>
     <p>Put your fingers on the D and K keys, and press the <b>space bar</b> to begin.</p>
   </div>`,

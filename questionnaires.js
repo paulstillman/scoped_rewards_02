@@ -1,6 +1,6 @@
-// End-of-study questionnaires. questionnaires.md is the source of truth for wording, scales
-// and scoring; keep this file in sync with it. Defines `questionnaire_pages` (a list of
-// jsPsych trials), which exp.js pushes right after the learning task.
+// Questionnaires. questionnaires.md is the source of truth for wording, scales and scoring;
+// keep this file in sync with it. Defines `rof_pre_page` (fatigue ratings, pushed by exp.js
+// right after consent) and `questionnaire_pages` (pushed right after the learning task).
 
 // time frames are shown bold + italic + underlined
 const TF = (s) => `<b><i><u>${s}</u></i></b>`;
@@ -78,13 +78,16 @@ const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 /* ---------- 1. Rating-of-Fatigue (Micklewright et al., 2017), fatigue right now ---------- */
 
-const rof_page = q_page('rof',
-  '<p>You have finished the task! Next, please answer a few questions.</p>',
-  [
-    ['rof', `Please use the following scale to indicate how fatigued/exhausted you are ${TF('at the moment')}.`, SCALE_ROF],
-    ['rof_mental', `Please use the following scale to indicate how <b>mentally/emotionally</b> fatigued/exhausted you are ${TF('at the moment')}.`, SCALE_ROF],
-    ['rof_physical', `Please use the following scale to indicate how <b>physically</b> fatigued/exhausted you are ${TF('at the moment')}.`, SCALE_ROF],
-  ]);
+// Asked twice: right after consent (`_pre`) and right after the learning task (`_post`),
+// to see how fatiguing the task is. Columns: rof_pre, rof_mental_pre, rof_physical_pre, and _post.
+const rof_page = (when, preamble) => q_page(`rof_${when}`, preamble, [
+  [`rof_${when}`, `Please use the following scale to indicate how fatigued/exhausted you are ${TF('at the moment')}.`, SCALE_ROF],
+  [`rof_mental_${when}`, `Please use the following scale to indicate how <b>mentally/emotionally</b> fatigued/exhausted you are ${TF('at the moment')}.`, SCALE_ROF],
+  [`rof_physical_${when}`, `Please use the following scale to indicate how <b>physically</b> fatigued/exhausted you are ${TF('at the moment')}.`, SCALE_ROF],
+]);
+
+const rof_pre_page = rof_page('pre', '<p>Before we begin, please answer a few quick questions.</p>');
+const rof_post_page = rof_page('post', '<p>You have finished the task! Next, please answer a few questions.</p>');
 
 
 /* ---------- 2. Fatigue Assessment Scale (Michielsen et al., 2003), past month, 7-point ---------- */
@@ -144,4 +147,5 @@ const sleep_month_page = q_page('sleep_month',
   (data) => { data.sleep_month_mean = mean([data.sleep_month_amount, data.sleep_month_rested, data.sleep_month_quality]); });
 
 
-const questionnaire_pages = [rof_page, fas_page, sleep_night_page, sleep_month_page];
+// after the learning task (rof_pre_page is pushed separately, right after consent)
+const questionnaire_pages = [rof_post_page, fas_page, sleep_night_page, sleep_month_page];

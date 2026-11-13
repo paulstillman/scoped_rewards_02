@@ -11,8 +11,10 @@
 - The source labels in brackets after some items (e.g. [WHOQOL]) say which scale the item was taken from. They're for reference only and aren't shown to participants.
 - Items are shown in the order listed unless a questionnaire says otherwise.
 
-**Order** (Paul, 2026-11-12): right after the learning task:
-1. Rating-of-Fatigue (fatigue right now; 3 items, one page)
+**Order** (Paul, 2026-11-12):
+- **Right after consent, before the instructions:** Rating-of-Fatigue (3 items, one page), as a pre-task baseline.
+- **Right after the learning task:**
+1. Rating-of-Fatigue again (same 3 items, one page), to see how fatiguing the task was
 2. Fatigue Assessment Scale (past month; 10 items)
 3. Sleep: last night, then over the last month
 
@@ -22,9 +24,11 @@
 
 **Source:** Micklewright, D., St Clair Gibson, A., Gladwell, V., & Al Salman, A. (2017). Development and validity of the Rating-of-Fatigue scale. *Sports Medicine, 47*(11), 2375–2393. https://doi.org/10.1007/s40279-017-0711-5 (`articles/rating-of-fatigue.pdf`; the published scale and instructions are in its Appendix A). Open access under CC BY 4.0.
 
-**When:** **right after the learning task**, first among the questionnaires (Paul, 2026-11-12), so it captures fatigue at the end of the task before the other questionnaires add time.
+**When:** **twice** (Paul, 2026-11-12): right after consent, before anything else (`_pre`), and right after the learning task, first among the questionnaires (`_post`), so the change shows how fatiguing the task is.
 
-**Prefix:** `rof`
+**Preamble above the items:** pre: "Before we begin, please answer a few quick questions." · post: "You have finished the task! Next, please answer a few questions."
+
+**Prefix:** `rof`; every ID gets `_pre` or `_post` (e.g. `rof_mental_pre`, `rof_mental_post`)
 
 **What it measures:** how fatigued someone feels *at this moment*. The published scale is a single general item, validated against heart rate, blood lactate, etc. during cycling to exhaustion and recovery, and against time awake and physical activity across a week. The mental/emotional and physical versions below are our additions (not part of the validated scale).
 
@@ -35,13 +39,13 @@
 
 | ID | Instructions / question |
 |---|---|
-| `rof` | Please use the following scale to indicate how fatigued/exhausted you are <b><i><u>at the moment</u></i></b>. |
-| `rof_mental` | Please use the following scale to indicate how **mentally/emotionally** fatigued/exhausted you are <b><i><u>at the moment</u></i></b>. |
-| `rof_physical` | Please use the following scale to indicate how **physically** fatigued/exhausted you are <b><i><u>at the moment</u></i></b>. |
+| `rof_pre` / `rof_post` | Please use the following scale to indicate how fatigued/exhausted you are <b><i><u>at the moment</u></i></b>. |
+| `rof_mental_pre` / `_post` | Please use the following scale to indicate how **mentally/emotionally** fatigued/exhausted you are <b><i><u>at the moment</u></i></b>. |
+| `rof_physical_pre` / `_post` | Please use the following scale to indicate how **physically** fatigued/exhausted you are <b><i><u>at the moment</u></i></b>. |
 
 **Changes from the published scale:** much shorter instructions (the original has a paragraph of guidelines with example situations for 0 and 10); horizontal instead of vertical (the original runs 0 at the bottom to 10 at the top); no stick-figure drawings; two added versions (mental/emotional, physical).
 
-**Scoring:** each item is its own score (0–10). Higher = more fatigued.
+**Scoring:** each item is its own score (0–10). Higher = more fatigued. Task fatigue = `_post` − `_pre`.
 
 **Layout:** all three on **one page**, stacked in the order above, each with its own row of numbers (Paul, 2026-11-12). All required.
 
