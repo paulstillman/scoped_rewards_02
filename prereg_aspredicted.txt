@@ -1,6 +1,6 @@
 1) Have any data been collected for this study already?
 
-Yes, a small number of participants have already completed the study, but we have not looked at or analyzed their data.
+No, no data have been collected for this study yet.
 
 
 2) What's the main question being asked or hypothesis being tested in this study?
@@ -19,7 +19,7 @@ Learning task: Participants learn the values of 6 patterned circles over 105 tri
 Immediacy bias: Following Cotet et al. (2026), we will regress trial-level choice (1 = left, 0 = right) on the difference between the left and right circles in the average immediate points and in the average delayed points the participant has experienced for each circle up to that trial (both z-scored). Each participant's immediacy bias is their immediate coefficient minus their delayed coefficient. We will estimate this in two ways: (a) from a mixed-effects logistic regression with random intercepts and random slopes for both predictors across participants, and (b) from a separate logistic regression for each participant.
 
 Fatigue and sleep (all at the end of the session, after the task, unless noted):
-1) Rating of Fatigue (Micklewright et al., 2017): "Please use the following scale to indicate how fatigued/exhausted you are at the moment," plus the same item asking about mental/emotional and physical fatigue, each on a 0 (Not fatigued at all) to 10 (Total fatigue and exhaustion, nothing left) scale. These three items are asked both before the task (right after consent) and after the task.
+1) Rating of Fatigue (Micklewright et al., 2017): "Please use the following scale to indicate how fatigued/exhausted you are at the moment," plus the same item asking about mental/emotional and physical fatigue, each on a 0 (Not fatigued at all) to 10 (Total fatigue and exhaustion, nothing left) scale. These three items are asked both before the task (right after consent) and after the task. The ratings from before the task are the key measure.
 2) Fatigue Assessment Scale (Michielsen et al., 2003): 10 items about the past month, rated from 1 (Never) to 7 (Always), with items 4 and 10 reverse-scored and summed.
 3) Sleep last night: three items (e.g., "I slept well last night"), rated from 1 (Strongly disagree) to 7 (Strongly agree) and averaged, plus a single rating of overall sleep quality last night from 0 (Terrible) to 10 (Excellent), adapted from Snyder et al. (2018).
 4) Sleep over the last month: the same four items asked about the last month.
@@ -33,7 +33,7 @@ Everything is fully within subjects.
 
 H1: In the mixed-effects logistic regression described above, we will test whether the coefficient for the immediate points is larger than the coefficient for the delayed points (likelihood ratio test comparing the model with separate coefficients to a model constraining them to be equal).
 
-H2 and H3: We will correlate each participant's immediacy bias with each fatigue measure (the three Rating of Fatigue items before and after the task, and the Fatigue Assessment Scale total) and each sleep measure (the last-night and last-month composites and sleep quality ratings). We will run these correlations for both estimates of immediacy bias (mixed-model and per-participant).
+H2 and H3: We will correlate each participant's immediacy bias with each fatigue measure (the three Rating of Fatigue items from before the task, and the Fatigue Assessment Scale total) and each sleep measure (the last-night and last-month composites and sleep quality ratings). We will run these correlations for both estimates of immediacy bias (mixed-model and per-participant).
 
 
 6) Describe exactly how outliers will be defined and handled, and your precise rule(s) for excluding observations.
@@ -43,7 +43,7 @@ Following Cotet et al. (2026), we will exclude participants whose accuracy (choo
 
 7) How many observations will be collected or what will determine sample size?
 
-Participants are undergraduates in the Questrom Behavioral Lab (URO pool), run in in-person lab sessions. We will collect data for 1 week (roughly 150 participants expected).
+Participants are undergraduates in the Questrom Behavioral Lab (URO pool), run in in-person lab sessions. We will collect data for 1 week (roughly 120 participants expected).
 
 
 8) Anything else you would like to pre-register?
@@ -51,6 +51,7 @@ Participants are undergraduates in the Questrom Behavioral Lab (URO pool), run i
 We will also explore:
 1) The change in the Rating of Fatigue items from before to after the task, and whether it relates to immediacy bias
 2) Accuracy on trials where the better circle is descending vs. ascending, as an alternative index of immediacy bias
+3) The Brief Self-Control Scale (Tangney et al., 2004; 13 items, 1 = Strongly disagree to 7 = Strongly agree, averaged), and whether it relates to immediacy bias
 
 
 9) Type of study
