@@ -12,10 +12,12 @@
 - Items are shown in the order listed unless a questionnaire says otherwise.
 
 **Order** (Paul, 2026-11-12):
-- **Right after consent, before the instructions:** Rating-of-Fatigue (3 items, one page), as a pre-task baseline. Then (study 02, 2026-12-03) sleep: last night, then over the last month.
+- **Right after consent, before the instructions:** Rating-of-Fatigue (3 items, one page), as a pre-task baseline.
 - **Right after the learning task:**
 1. Rating-of-Fatigue again (same 3 items, one page), to see how fatiguing the task was
 2. Fatigue Assessment Scale (past month; 10 items)
+3. Sleep: last night, then over the last month
+4. Brief Self-Control Scale (13 items; study 02)
 
 ---
 
@@ -144,3 +146,35 @@ So these are our own items. They cover the same three things the diaries ask abo
 - Add hours slept? E.g. "About how many hours did you sleep last night?" (number) and "On average, how many hours a night have you slept over the last month?". The PSQI and sleep diaries both ask this, and it's the most concrete measure.
 - Add the Karolinska Sleepiness Scale for how sleepy people are right now (a single 9-point item, 1 = Extremely alert … 9 = Very sleepy, great effort to keep awake)?
 - Order of the two pages, and where they go relative to the FAS.
+
+---
+
+## Brief Self-Control Scale (BSCS)
+
+**Source:** Tangney, J. P., Baumeister, R. F., & Boone, A. L. (2004). High self-control predicts good adjustment, less pathology, better grades, and interpersonal success. *Journal of Personality, 72*(2), 271–324. Added 2026-12-03 (study 02).
+
+**Prefix:** `bscs`
+
+**Instructions:** For each item, indicate how much you agree or disagree with the following statement.
+
+**Scale:** 1–7, every point labeled, as in the sleep items: 1 Strongly disagree · 2 Disagree · 3 Somewhat disagree · 4 Neither agree nor disagree · 5 Somewhat agree · 6 Agree · 7 Strongly agree. (The original is 5 points, 1 Not at all to 5 Very much, asking how much each statement reflects how you typically are.)
+
+| ID | Item | Reverse |
+|---|---|---|
+| `bscs_1` | I am good at resisting temptation. |  |
+| `bscs_2` | I have a hard time breaking bad habits. | (R) |
+| `bscs_3` | I am lazy. | (R) |
+| `bscs_4` | I say inappropriate things. | (R) |
+| `bscs_5` | I do certain things that are bad for me, if they are fun. | (R) |
+| `bscs_6` | I refuse things that are bad for me. |  |
+| `bscs_7` | I wish I had more self-discipline. | (R) |
+| `bscs_8` | People would say that I have iron self-discipline. |  |
+| `bscs_9` | Pleasure and fun sometimes keep me from getting work done. | (R) |
+| `bscs_10` | I have trouble concentrating. | (R) |
+| `bscs_11` | I am able to work effectively toward long-term goals. |  |
+| `bscs_12` | Sometimes I can't stop myself from doing something, even if I know it is wrong. | (R) |
+| `bscs_13` | I often act without thinking through all the alternatives. | (R) |
+
+**Scoring:** reverse the (R) items (8 − x), then average → `bscs_mean` (1–7). Higher = more self-control.
+
+**Checked 2026-12-03** against the paper's appendix (pasted by Paul): all 13 items and the reversed items match. They are items 1, 2, 3, 4, 6, 13, 17, 22, 28, 29, 30, 31 and 32 of the full 36-item scale.

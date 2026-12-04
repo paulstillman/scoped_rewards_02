@@ -242,9 +242,6 @@ timeline.push(preload, consent);
 // fatigue ratings before the task (asked again right after it; see questionnaires.js)
 timeline.push(rof_pre_page);
 
-// sleep questions, also before the task (study 02)
-timeline.push(...sleep_pages);
-
 
 /* ---------- instructions (rewritten from the original slides; lottery instead of cash) ---------- */
 
@@ -705,7 +702,7 @@ timeline.push(task_end);
 // ?qonly (testing only): skip straight to the questionnaires. Works with ?nosave, or for a
 // real save test when the pid starts with TEST_ (a short file to check DataPipe; delete it after)
 if (new URLSearchParams(location.search).has('qonly') && (NOSAVE || pid.startsWith('TEST_'))) {
-  timeline = [...sleep_pages, ...questionnaire_pages, task_end];
+  timeline = [...questionnaire_pages, task_end];
 }
 
 jsPsych.run(timeline);

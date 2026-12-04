@@ -1,7 +1,6 @@
 // Questionnaires. questionnaires.md is the source of truth for wording, scales and scoring;
 // keep this file in sync with it. Defines `rof_pre_page` (fatigue ratings, pushed by exp.js
-// right after consent), `sleep_pages` (right after that, before the instructions) and
-// `questionnaire_pages` (pushed right after the learning task).
+// right after consent) and `questionnaire_pages` (pushed right after the learning task).
 
 // time frames are shown bold + italic + underlined
 const TF = (s) => `<b><i><u>${s}</u></i></b>`;
@@ -148,8 +147,35 @@ const sleep_month_page = q_page('sleep_month',
   (data) => { data.sleep_month_mean = mean([data.sleep_month_amount, data.sleep_month_rested, data.sleep_month_quality]); });
 
 
-// after the learning task (rof_pre_page is pushed separately, right after consent)
-const questionnaire_pages = [rof_post_page, fas_page];
+/* ---------- 4. Brief Self-Control Scale (Tangney et al., 2004), 7-point agree/disagree (study 02) ---------- */
 
-// before the task, after rof_pre_page (study 02; study 01 had these after the task)
-const sleep_pages = [sleep_night_page, sleep_month_page];
+const bscs_items = [
+  "I am good at resisting temptation.",
+  "I have a hard time breaking bad habits.", // reversed
+  "I am lazy.", // reversed
+  "I say inappropriate things.", // reversed
+  "I do certain things that are bad for me, if they are fun.", // reversed
+  "I refuse things that are bad for me.",
+  "I wish I had more self-discipline.", // reversed
+  "People would say that I have iron self-discipline.",
+  "Pleasure and fun sometimes keep me from getting work done.", // reversed
+  "I have trouble concentrating.", // reversed
+  "I am able to work effectively toward long-term goals.",
+  "Sometimes I can't stop myself from doing something, even if I know it is wrong.", // reversed
+  "I often act without thinking through all the alternatives.", // reversed
+];
+const BSCS_REVERSED = [2, 3, 4, 5, 7, 9, 10, 12, 13];
+
+const bscs_page = q_page('bscs',
+  '<p>For each item, indicate how much you agree or disagree with the following statement.</p>',
+  bscs_items.map((text, i) => [`bscs_${i + 1}`, text, SCALE_AGREE]),
+  (data) => {
+    data.bscs_mean = mean(bscs_items.map((_, i) => {
+      const v = data[`bscs_${i + 1}`];
+      return BSCS_REVERSED.includes(i + 1) ? 8 - v : v;
+    }));
+  });
+
+
+// after the learning task (rof_pre_page is pushed separately, right after consent)
+const questionnaire_pages = [rof_post_page, fas_page, sleep_night_page, sleep_month_page, bscs_page];
