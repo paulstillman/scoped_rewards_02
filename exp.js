@@ -10,13 +10,13 @@ const NOSAVE = new URLSearchParams(location.search).has('nosave');
 // The router sends participants here with ?pid=...; at the end we send them back with
 // ?from=<SURVEY_ID>&pid=<pid>, like every Qualtrics study does with its own SurveyID.
 // SURVEY_ID is our fixed stand-in for a Qualtrics SV_ ID: list this study in the lab sheet as
-// https://paulstillman.github.io/scoped_rewards/?study=SV_ScopedRewards so the router can recognize it.
-const SURVEY_ID = 'SV_ScopedRewards';
+// https://paulstillman.github.io/scoped_rewards_02/?study=SV_ScopedRewards02 so the router can recognize it.
+const SURVEY_ID = 'SV_ScopedRewards02';
 const ROUTER_URL = 'https://bostonu.qualtrics.com/jfe/form/SV_bPg2NmkSI0V5hwW';
 
-// DataPipe experiment ID (Google Drive storage, data validation on; created 2026-11-12).
+// DataPipe experiment ID (Google Drive storage, study 02's own experiment, set 2026-12-03).
 // If it's ever emptied, nothing is saved (same as ?nosave).
-const DATAPIPE_ID = 'ZjjQq3jTVsld';
+const DATAPIPE_ID = 'eWsN89Gxg80B';
 const SAVE = !NOSAVE && DATAPIPE_ID !== '';
 if (!NOSAVE && !SAVE) console.warn('DATAPIPE_ID is not set: data will not be saved.');
 
@@ -403,7 +403,9 @@ const instruction_pages = [
   instr_page('Where the points come from', `
     <p>The points depend on the circle you choose and on chance. <b>Each circle gives a different number of points on average</b>,
     but there is some randomness, so the points can vary a little from round to round.</p>
-    <p>Which two circles appear in each round is random and does not depend on your choices. Sometimes both circles are the same.</p>`),
+    <p>Which two circles appear in each round is random and does not depend on your choices. Sometimes both circles are the same.</p>
+    <p><b>The task will be hard at first</b>, because you won't know anything about the circles yet. Your task is to try to figure out
+    <b>which circles give you the most total points</b>.</p>`),
 
   instr_page('Be quick', `
     <p>You have <b>3 seconds</b> to choose. If you don't choose in time, the computer will choose a circle at random
@@ -421,7 +423,8 @@ const instruction_pages = [
       <li>In each round you choose between <b>2 circles</b>, with the <b>D</b> (left) or <b>K</b> (right) key, within <b>3 seconds</b>.</li>
       <li>Each circle gives points <b>twice</b>: the <b class="${R1}">first points</b> right away (top), the <b class="${R2}">second points</b> in the next round (bottom).</li>
       <li>The first and second points from a circle are usually different, and both count equally.</li>
-      <li>Each circle gives a different number of points on average.</li>
+      <li>Each circle gives a different number of points on average. The task will be hard at first, but try to figure out
+        <b>which circles give you the most total points</b>.</li>
       <li>Your goal is to earn as many points as possible: each point is one entry in the lottery for $25 Amazon gift cards (several winners will be drawn).</li>
     </ul>
     <p>Click &ldquo;Next&rdquo; to go to the quiz. You can still go back to the instructions first.</p>`),
@@ -636,9 +639,9 @@ timeline.push(...questionnaire_pages);
 // The lottery email is kept OUT of the main data: it is read from the form in on_finish and
 // removed from the row before jsPsych records it (on_finish runs before the data is stored), and
 // is saved as its own small file (email + points) under a random filename with no pid in it.
-// LOTTERY_DATAPIPE_ID is a separate DataPipe experiment ("scoped_rewards lottery", Google Drive,
-// created 2026-11-12), so lottery files go to their own Drive folder, away from the data files.
-const LOTTERY_DATAPIPE_ID = '6O0GrvqXuztT';
+// LOTTERY_DATAPIPE_ID is a separate DataPipe experiment (study 02's own lottery, Google Drive,
+// set 2026-12-03), so lottery files go to their own Drive folder, away from the data files.
+const LOTTERY_DATAPIPE_ID = 'JxnonGzIrcD1';
 
 // Returns { ok, error }: `error` is DataPipe's error code (e.g. an experiment that isn't
 // collecting data) or the HTTP/network problem, so a failed save can be diagnosed from the
