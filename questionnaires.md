@@ -12,11 +12,10 @@
 - Items are shown in the order listed unless a questionnaire says otherwise.
 
 **Order** (Paul, 2026-11-12):
-- **Right after consent, before the instructions:** Rating-of-Fatigue (3 items, one page), as a pre-task baseline.
+- **Right after consent, before the instructions:** Rating-of-Fatigue (3 items, one page), as a pre-task baseline. Then (study 02, 2026-12-03) sleep: last night, then over the last month.
 - **Right after the learning task:**
 1. Rating-of-Fatigue again (same 3 items, one page), to see how fatiguing the task was
 2. Fatigue Assessment Scale (past month; 10 items)
-3. Sleep: last night, then over the last month
 
 ---
 

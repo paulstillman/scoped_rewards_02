@@ -1,6 +1,7 @@
 // Questionnaires. questionnaires.md is the source of truth for wording, scales and scoring;
 // keep this file in sync with it. Defines `rof_pre_page` (fatigue ratings, pushed by exp.js
-// right after consent) and `questionnaire_pages` (pushed right after the learning task).
+// right after consent), `sleep_pages` (right after that, before the instructions) and
+// `questionnaire_pages` (pushed right after the learning task).
 
 // time frames are shown bold + italic + underlined
 const TF = (s) => `<b><i><u>${s}</u></i></b>`;
@@ -148,4 +149,7 @@ const sleep_month_page = q_page('sleep_month',
 
 
 // after the learning task (rof_pre_page is pushed separately, right after consent)
-const questionnaire_pages = [rof_post_page, fas_page, sleep_night_page, sleep_month_page];
+const questionnaire_pages = [rof_post_page, fas_page];
+
+// before the task, after rof_pre_page (study 02; study 01 had these after the task)
+const sleep_pages = [sleep_night_page, sleep_month_page];
